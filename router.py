@@ -12,17 +12,18 @@ from pydantic import BaseModel, Field
 
 class RouteQuery(BaseModel):
     """This class is used to instruct the agent to the specific direction."""
-    router: Literal["checkprice","addtocart","retrieveorder"] = Field(
+
+    router: Literal["checkprice", "customerservice", "retrieveorder"] = Field(
         ...,
-        description = """Find what the customer wants to do today from below options?
-        1. checkprice; 2. addtocard, 3.retrieveorder"""
+        description="""Find what the customer wants to do today from below options?
+        1. checkprice; 2. customerservice, 3.retrieveorder""",
         # 1. checkprice: check the price of a product
-        # 2. addtocart: add something to card
+        # 2. customerservice: connect to customer service
         # 3. retrieveorder: retrieve an order details"""
     )
-    
 
-llm = ChatOpenAI(model = "gpt-4o")
+
+llm = ChatOpenAI(model="gpt-4o")
 structured_output = llm.with_structured_output(RouteQuery)
 
 system_message = """
@@ -30,15 +31,10 @@ system_message = """
     when they chat with you. Your task is to help locate the best tools to help customers resolve
     their requests. below are some functions to start:
         1. checkprice: check the price of a product
-        2. addtocart: add something to card
+        2. customerservice: connect to customer service
         3. retrieveorder: retrieve an order details
 """
-route_prompt=ChatPromptTemplate(
-    [
-        ("system", system_message),
-        ("human", "{question}")
-    ]
-)
+route_prompt = ChatPromptTemplate([("system", system_message), ("human", "{question}")])
 
 router_llm = route_prompt | structured_output
 
