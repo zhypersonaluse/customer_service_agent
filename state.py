@@ -16,7 +16,6 @@ class GraphState(TypedDict):
     prod_id: str
     item_price: float
     order_number: str
-    order_item: List[str]
-    order_price: List[float]
+    order_details: dict
     prev_stage: str
     output: str
